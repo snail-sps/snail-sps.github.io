@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPS & BPS | BOP HQ</title>
+    <link rel="manifest" href="https://8493834.gihtub.io/sps/manifest.json">
+    <meta name="theme-color" content="#2e7d32">
+    <link rel="stylesheet" href="https://8493834.github.io/sps/css.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+<header>
+    <h1>Snail Protective Services (SPS)</h1>
+    <p>Bug Protection Services (BPS) | <strong>BOP Operated</strong></p>
+</header>
+
+<nav>
+    <button onclick="showPage('home')">Home</button>
+    <button onclick="showPage('snails')">Our Snails</button>
+    <button onclick="showPage('report')">Report Discovery</button>
+    <button onclick="showPage('admin')">BOP Console</button>
+    <button onclick="showPage('account')">User Profile</button>
+    <button onclick="showPage('chat')">HQ Chat</button>
+    <button onclick="showPage('feedback')">Feedback</button>
+    <button onclick="window.open('https://8493834.github.io/sps/download/Snail-protective-services.apk', '_blank');">Go to SPS app Download (android)</button>
+    <button onclick="window.open('https://8493834.github.io/sps/snailvids.html', '_blank');">snail videos</button>
+</nav>
+
+<div class="container">
+    <section id="home">
+        <div class="card">
+            <h2>Our Mission</h2>
+            <p>Welcome to the digital headquarters of <strong>The Bug Observation Project (BOP)</strong>. Our task is simple: Protect the gastropods and insects that keep our world spinning.</p>
+            <p>Use this PWA to log findings in the field, even when offline.</p>
+        </div>
+    </section>
+
+    <section id="snails" class="hidden">
+        <h2>Current Residents</h2>
+        <div id="snail-list" class="snail-grid"></div>
+    </section>
+
+    <section id="report" class="hidden">
+        <div class="card">
+            <h2>Field Discovery Report</h2>
+            <form id="reportForm">
+                <input type="text" id="subject" placeholder="What did you find? (e.g. Snail, Beetle)" required>
+                
+                <div style="margin: 15px 0;">
+                    <button type="button" onclick="getLocation()" id="geoBtn" style="background:#0277bd; color:white; border:none; padding:10px; border-radius:4px; cursor:pointer;">
+                        📍 Pinpoint GPS Location
+                    </button>
+                    <span id="locationStatus" style="margin-left:10px; font-size:0.9rem;"></span>
+                </div>
+
+                <input type="hidden" id="lat">
+                <input type="hidden" id="lon">
+                
+                <textarea id="notes" placeholder="Notes (e.g. status of shell, weather conditions)"></textarea>
+                <button type="submit" class="btn-main">Transmit to HQ</button>
+            </form>
+        </div>
+    </section>
+
+    <section id="admin" class="hidden">
+        <div class="card">
+            <h2>BOP Command Center</h2>
+            <div style="overflow-x:auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Subject</th>
+                            <th>GPS Coords</th>
+                            <th>Time</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reportData"></tbody>
+                </table>
+            </div>
+            <br>
+            <button onclick="clearReports()" style="background:#c62828; color:white; border:none; padding:8px; border-radius:4px; cursor:pointer;">Clear All Logs</button>
+        </div>
+    </section>
+
+    <section id="account" class="hidden">
+        <div class="card">
+            <h2>BOP Global Passport</h2>
+            <p>Sign in to sync your profile, customize your identity card, and add field partners.</p>
+            
+            <button onclick="signInWithGoogle()" class="btn-auth" style="background: #ea4335; color: white;">Sign in with Google</button>
+            <button class="btn-auth" style="background: #000000; color: white;">Sign in with Apple</button>
+            <button class="btn-auth" style="background: #00a4ef; color: white;">Sign in with Microsoft</button>
+            <button onclick="signInWithGitHub()" class="btn-auth" style="background: #24292e; color: white;">Sign in with GitHub</button>
+            
+            <hr style="margin: 20px 0; border: 0; border-top: 1px solid #eee;">
+            
+            <h3>Customize Public Identity</h3>
+            <label>Agent Handle Name:</label>
+            <input type="text" placeholder="@SnailWatcher42">
+            
+            <label>Agent Custom Biography:</label>
+            <textarea placeholder="Tell the world what critters you look out for..."></textarea>
+            
+            <label>Primary Specialty/Favorite Bug:</label>
+            <input type="text" placeholder="Leopard Snail">
+            
+            <button onclick="saveUserProfile()" class="btn-main">Save Identity Settings</button>
+        </div>
+
+        <div class="card">
+            <h3>Field Connections (Friends)</h3>
+            <input type="text" placeholder="Search Agent handle name...">
+            <button class="btn-main" style="background: #0277bd;">Send Partnership Request</button>
+            <p style="font-size: 0.9rem; color: #666; margin-top: 10px;">No current active connections.</p>
+        </div>
+    </section>
+
+    <section id="chat" class="hidden">
+        <div class="card">
+            <h2>BOP Central Communications Network</h2>
+            <p>Live global radio chatter between field agents.</p>
+            
+            <div class="chat-box" id="chatDisplay">
+                <div class="chat-msg">
+                    <span class="chat-user">HQ Automated Bot:</span> Welcome to global dispatch channel. Communication lines are clear!
+                </div>
+            </div>
+            
+            <form onsubmit="event.preventDefault(); sendChatMessage();">
+                <input type="text" id="chatInput" placeholder="Type transmission to field agents...">
+                <button type="submit" class="btn-main">Broadcast Message</button>
+            </form>
+        </div>
+    </section>
+
+    <section id="feedback" class="hidden">
+    <div class="card">
+        <h2>Submit Application Feedback</h2>
+        <p>Help us improve your field-work deployment setup.</p>
+        <form onsubmit="submitFeedback(event)">
+            <label>Feedback Category:</label>
+            <select id="fbCategory">
+                <option>Feature Suggestion</option>
+                <option>UI/Bug Glitch Report</option>
+                <option>Database Sync Issue</option>
+                <option>General Praise</option>
+            </select>
+            <textarea id="fbMessage" placeholder="Write detail instructions here..." required></textarea>
+            <button type="submit" class="btn-main">Submit Feedback Log</button>
+        </form>
+    </div>
+</section>
+</div>
+
+<script src="https://8493834-recources.github.io/sps/scr/scr.js"></script>
+</body>
+</html>
